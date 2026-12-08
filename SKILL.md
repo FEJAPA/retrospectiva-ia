@@ -1,12 +1,12 @@
 ---
 name: retrospectiva-ia
-description: Gera a retrospectiva anual de uso de uma IA, um vídeo vertical de até ~76 s no estilo das retrospectivas anuais de apps de música, com trilha original, feito com Remotion e os números reais do histórico. Lê Claude Code, Codex, Copilot CLI, Gemini CLI e a exportação do ChatGPT, com um vídeo por IA. Mostra tokens, horas, Top 5 projetos, ritmo por hora e dia, dia recorde, ferramentas, skills, agentes, modelos, palavras do ano, bordão, linhas de código e um cartão-resumo, conforme o que cada IA registra. Use quando pedirem a retrospectiva do Claude, do Codex, do ChatGPT ou de outra IA, o recap do ano, o "meu wrapped" ou digitarem /retrospectiva-ia.
+description: Gera a retrospectiva anual de uso do Claude Code ou do Codex, um vídeo vertical de até ~76 s no estilo das retrospectivas anuais de apps de música, com trilha original, feito com Remotion e os números reais do histórico. Um vídeo por IA. Mostra tokens, horas, Top 5 projetos, ritmo por hora e dia, dia recorde, ferramentas, skills, agentes, modelos, palavras do ano, bordão, linhas de código e um cartão-resumo, conforme o que cada IA registra. Use quando pedirem a retrospectiva do Claude ou do Codex, o recap do ano, o "meu wrapped" ou digitarem /retrospectiva-ia.
 ---
 
 # Retrospectiva de IA
 
-Gera um vídeo vertical (1080x1920, 30 fps, com música) a partir do histórico de uma IA. É um vídeo por IA:
-"Sua Retrospectiva Codex 2026", "Sua Retrospectiva ChatGPT 2026" e assim por diante.
+Gera um vídeo vertical (1080x1920, 30 fps, com música) a partir do histórico do Claude Code ou do Codex. É um vídeo por IA:
+"Sua Retrospectiva Claude 2026" ou "Sua Retrospectiva Codex 2026".
 
 | Peça | Arquivo | O que faz |
 |---|---|---|
@@ -19,10 +19,9 @@ e `PROJETO` é `BASE/projeto`. Passe caminhos já expandidos. Use `python3` no m
 
 Fale com a pessoa no idioma dela, de forma curta. Não mostre código sem necessidade.
 
-Esta skill segue o padrão aberto Agent Skills e funciona em qualquer agente que rode comandos no computador da
-pessoa (Claude Code, Codex, Copilot CLI, Gemini CLI, Cursor). Se o agente roda em sandbox, talvez seja preciso
-liberar a leitura fora da pasta de trabalho (`~/.claude`, `~/.codex`, `~/.copilot`, `~/.gemini`) e o acesso à rede
-para o `npm ci`. Peça essa liberação à pessoa; não tente contorná-la.
+Esta skill segue o padrão aberto Agent Skills e roda no Claude Code e no Codex. Se o agente roda em sandbox,
+talvez seja preciso liberar a leitura fora da pasta de trabalho (`~/.claude`, `~/.codex`, `~/.agents`) e o acesso
+à rede para o `npm ci`. Peça essa liberação à pessoa; não tente contorná-la.
 
 ## 1. Conferir o ambiente
 
@@ -39,14 +38,7 @@ Rode `python "PASTA_DA_SKILL/scripts/contar.py" --listar` e mostre as fontes enc
 | `--fonte` | Onde lê | Observação |
 |---|---|---|
 | `claude-code` | `~/.claude/projects` | Completo, inclusive custo estimado. |
-| `codex` | `~/.codex/sessions` e `archived_sessions` | Sem custo. |
-| `copilot-cli` | `~/.copilot/session-state` | Experimental. Sem custo. |
-| `gemini-cli` | `~/.gemini/tmp/*/chats` | Experimental. Sem custo; projetos só com nome legível. |
-| `chatgpt` | arquivo de exportação (`--arquivo`) | Sem tokens, custo, código e projetos. |
-
-ChatGPT: o histórico não fica no computador. Peça para a pessoa exportar em ChatGPT → Configurações →
-Controles de dados → Exportar dados. O link chega por e-mail; ela baixa o `.zip` e diz onde ele está. Passe o
-`.zip`, a pasta extraída ou o `conversations.json` em `--arquivo`. Não peça senha nem login.
+| `codex` | `~/.codex/sessions`, `archived_sessions` e o banco do app (`state_*.sqlite`, `thread_history_*.sqlite`) | Sem custo. Sem tokens se alguma conversa só existir no banco. |
 
 ## 3. Preparar o projeto
 
@@ -63,8 +55,7 @@ Pergunte como o nome aparece na abertura e no encerramento. O primeiro nome cost
 python "PASTA_DA_SKILL/scripts/contar.py" --fonte FONTE --nome "NOME" --saida "PROJETO/public/dados.json"
 ```
 
-Opções: `--ano 2026` (padrão: o ano atual), `--pasta <histórico>` (outra pasta de origem) e `--arquivo <export>`
-(ChatGPT). Se não houver conversas no ano, diga isso e pare. O resumo no console mostra as capacidades
+Opções: `--ano 2026` (padrão: o ano atual) e `--pasta <histórico>` (outra pasta de origem). Se não houver conversas no ano, diga isso e pare. O resumo no console mostra as capacidades
 encontradas; cenas fora delas não aparecem.
 
 ## 6. Revisar privacidade (obrigatório)
@@ -107,7 +98,7 @@ para `BASE/Retrospectiva NOME_DA_IA ANO.mp4` (ex.: `Retrospectiva Codex 2026.mp4
 ## 10. Entregar
 
 Diga onde ficou o vídeo e lembre que:
-- Claude Code e Gemini CLI apagam conversas com mais de 30 dias por padrão; o período real aparece no vídeo;
+- o Claude Code apaga conversas com mais de 30 dias por padrão; o período real aparece no vídeo;
 - o custo, quando aparece, é uma estimativa pela tabela de preços no topo de `contar.py`;
 - para mudar algo: edite `public/dados.json` e rode `npm run render` de novo.
 
@@ -118,13 +109,13 @@ Diga onde ficou o vídeo e lembre que:
 `top_agentes[{nome,usos}]`, `modelos[{nome,tokens_saida,pct,respostas?}]`, `dia_recorde{data,mensagens,horas}`,
 `por_hora[24]`, `por_dia_semana[7]` (começa no domingo) e `top_palavras[{palavra,n}]`.
 
-- `ia.id`: `claude-code`, `codex`, `copilot-cli`, `gemini-cli` ou `chatgpt`. Sem `ia`, o vídeo assume Claude.
+- `ia.id`: `claude-code` ou `codex`. Sem `ia`, o vídeo assume Claude.
 - `capacidades`: blocos com dado, entre `tokens`, `custo`, `horas`, `projetos`, `ferramentas`, `skills`,
   `agentes`, `modelos`, `codigo` e `palavras`. Sem `capacidades`, o vídeo assume todas.
 - Em `base`, o que a fonte não registra vem `null` (não 0): `tokens_total`, `tokens_ia`, `tokens{}`,
   `custo_usd`, `linhas`, `comandos`, `arquivos`. `tokens_claude` e `palavras_claude` repetem `tokens_ia` e
   `palavras_ia` por compatibilidade.
-- Sem tokens (ChatGPT), `modelos[].tokens_saida` é `null` e `pct` vem do número de respostas.
+- Sem tokens, `modelos[].tokens_saida` é `null` e `pct` vem do número de respostas.
 - Listas `top_*` têm até 5 itens, em ordem decrescente. `video/src/dados-exemplo.json` é um exemplo fictício usado
   quando `public/dados.json` não existe.
 

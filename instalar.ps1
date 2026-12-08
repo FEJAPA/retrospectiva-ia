@@ -1,11 +1,11 @@
 ﻿<#
 .SYNOPSIS
-    Instala a skill retrospectiva-ia para vários agentes de uma vez (Windows).
+    Instala a skill retrospectiva-ia para o Claude Code e o Codex de uma vez (Windows).
 
 .DESCRIPTION
-    A skill fica numa pasta só: ~/.agents/skills/retrospectiva-ia, que Codex, Gemini CLI e
-    Copilot CLI já leem. Para os agentes que não leem essa pasta (Claude Code e Cursor), o script
-    cria um atalho (junction, não precisa de administrador) apontando para ela.
+    A skill fica numa pasta só: ~/.agents/skills/retrospectiva-ia, que o Codex já lê. Para o
+    Claude Code, que não lê essa pasta, o script cria um atalho (junction, não precisa de
+    administrador) em ~/.claude/skills apontando para ela.
     Pastas reais nunca são apagadas nem sobrescritas.
 
     Uso:
@@ -48,19 +48,13 @@ function Write-Linha([string]$agente, [string]$texto) {
     Write-Host ('  {0,-12} {1}' -f $agente, $texto)
 }
 
-# Agentes que leem ~/.agents/skills direto e agentes que precisam de atalho.
+# O Codex lê ~/.agents/skills direto; o Claude Code precisa de atalho.
 $Diretos = @(
-    @{ Agente = 'Codex';       Base = '.codex' },
-    @{ Agente = 'Gemini CLI';  Base = '.gemini' },
-    @{ Agente = 'Copilot CLI'; Base = '.copilot' }
+    @{ Agente = 'Codex'; Base = '.codex' }
 )
 $ComAtalho = @(
     @{ Agente = 'Claude Code'; Base = '.claude'; Pasta = '.claude\skills' }
 )
-# O Cursor também lê ~/.claude/skills; só precisa do próprio atalho se não houver ~/.claude.
-if (-not (Test-Path (Join-Path $Casa '.claude'))) {
-    $ComAtalho += @{ Agente = 'Cursor'; Base = '.cursor'; Pasta = '.cursor\skills' }
-}
 
 if ($Desinstalar) {
     Write-Host "Removendo atalhos da skill $Nome..."

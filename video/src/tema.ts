@@ -96,9 +96,6 @@ export const plural = (n: number, um: string, varios: string) => (Math.round(n) 
 const ACENTOS_IA: Record<string, {principal: string; secundaria: string}> = {
   'claude-code': {principal: ACENTO.rosa, secundaria: ACENTO.amarelo},
   codex: {principal: ACENTO.turquesa, secundaria: ACENTO.ceu},
-  chatgpt: {principal: ACENTO.lima, secundaria: ACENTO.turquesa},
-  'copilot-cli': {principal: ACENTO.lavanda, secundaria: ACENTO.rosa},
-  'gemini-cli': {principal: ACENTO.ceu, secundaria: ACENTO.lavanda},
 };
 
 export const acentoIa = (id: string) => ACENTOS_IA[id] ?? ACENTOS_IA['claude-code'];

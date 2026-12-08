@@ -1,7 +1,7 @@
 // Contrato de dados.json (ver ../../SKILL.md) e normalização tolerante a campos ausentes.
 // Campos sem dado chegam como null (não 0); `ia` e `capacidades` ausentes = Claude com tudo.
 
-export type IdIa = 'claude-code' | 'codex' | 'copilot-cli' | 'gemini-cli' | 'chatgpt';
+export type IdIa = 'claude-code' | 'codex';
 
 export const CAPACIDADES = [
   'tokens',
@@ -69,9 +69,6 @@ export type Dados = {
 const NOMES_IA: Record<IdIa, string> = {
   'claude-code': 'Claude',
   codex: 'Codex',
-  'copilot-cli': 'Copilot',
-  'gemini-cli': 'Gemini',
-  chatgpt: 'ChatGPT',
 };
 
 const num = (v: unknown, d = 0): number =>

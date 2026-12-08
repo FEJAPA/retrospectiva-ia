@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
-# Instala a skill retrospectiva-ia para vários agentes de uma vez (macOS e Linux).
+# Instala a skill retrospectiva-ia para o Claude Code e o Codex de uma vez (macOS e Linux).
 #
-# A skill fica numa pasta só: ~/.agents/skills/retrospectiva-ia, que Codex, Gemini CLI e
-# Copilot CLI já leem. Para os agentes que não leem essa pasta (Claude Code e Cursor), o script
-# cria um link simbólico apontando para ela. Pastas reais nunca são apagadas nem sobrescritas.
+# A skill fica numa pasta só: ~/.agents/skills/retrospectiva-ia, que o Codex já lê. Como o
+# outro agente suportado não lê essa pasta, o script cria um link em ~/.claude/skills.
+# Pastas reais nunca são apagadas nem sobrescritas.
 #
 # Uso:
 #   sh instalar.sh                # instala
@@ -29,9 +29,6 @@ linha() { printf '  %-12s %s\n' "$1" "$2"; }
 
 # Agente|pasta-base|pasta de skills (só os que precisam de link)
 ALVOS="Claude Code|.claude|.claude/skills"
-# O Cursor também lê ~/.claude/skills; só precisa do próprio link se não houver ~/.claude.
-[ -d "$CASA/.claude" ] || ALVOS="$ALVOS
-Cursor|.cursor|.cursor/skills"
 
 if [ "${1:-}" = "--desinstalar" ]; then
   echo "Removendo links da skill $NOME..."
@@ -72,10 +69,7 @@ echo "$ALVOS" | while IFS='|' read -r agente base pasta; do
 done
 
 # 3. Agentes que já leem a pasta compartilhada
-for par in "Codex|.codex" "Gemini CLI|.gemini" "Copilot CLI|.copilot"; do
-  agente=${par%%|*}; base=${par#*|}
-  if [ -d "$CASA/$base" ]; then linha "$agente" "ok (lê ~/.agents/skills)"; else linha "$agente" "não instalado (funciona quando instalar)"; fi
-done
+if [ -d "$CASA/.codex" ]; then linha "Codex" "ok (lê ~/.agents/skills)"; else linha "Codex" "não instalado (funciona quando instalar)"; fi
 
 # 4. Dependências
 echo

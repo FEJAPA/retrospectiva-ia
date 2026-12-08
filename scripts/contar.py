@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Retrospectiva anual de uso de uma IA a partir do histórico local.
 
-Fontes (--fonte): claude-code (padrão), codex, copilot-cli, gemini-cli (experimental),
-chatgpt (exportação oficial, via --arquivo). Somente leitura, sem rede. Grava um JSON
-no formato descrito no SKILL.md (dados.json). Apenas biblioteca padrão (Python 3.8+).
+Fontes (--fonte): claude-code (padrão) e codex (rollouts e banco do app). Somente
+leitura, sem rede. Grava um JSON no formato descrito no SKILL.md (dados.json).
+Apenas biblioteca padrão (Python 3.8+).
 
 Uso:
     python contar.py --saida retro.json [--fonte codex] [--nome Ana] [--ano 2026] [--pasta ...]
-    python contar.py --fonte chatgpt --arquivo export.zip --saida retro.json
-    python contar.py --listar [--arquivo export.zip]
+    python contar.py --listar [--fonte codex --pasta ...]
 """
 
 import argparse
@@ -21,10 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import fonte_chatgpt  # noqa: E402
 import fonte_codex  # noqa: E402
-import fonte_copilot  # noqa: E402
-import fonte_gemini  # noqa: E402
 from nucleo import (IAS, Coleta, contar_linhas, ler_data, montar, nome_ferramenta,  # noqa: E402
                     nome_modelo, partes_caminho, periodo_listagem)
 
@@ -32,7 +28,7 @@ from nucleo import (IAS, Coleta, contar_linhas, ler_data, montar, nome_ferrament
 # PREÇOS ESTIMADOS (USD por milhão de tokens): entrada, saída, leitura de cache.
 # ESTIMATIVA: valores de referência definidos para a retrospectiva, não uma
 # cobrança real. Escrita de cache = 1,25 x entrada. Só valem para o Claude Code;
-# as demais fontes ficam com custo_usd null.
+# o Codex fica com custo_usd null.
 # Chave: (família, versão principal, versão menor). Menor None vale para as demais.
 # ---------------------------------------------------------------------------
 PRECOS_ESTIMADOS = {
@@ -259,57 +255,31 @@ FONTES = {
     "codex": {
         "pasta": fonte_codex.pasta_padrao, "suportadas": fonte_codex.SUPORTADAS,
         "coleta": Coleta, "ler": fonte_codex.ler, "arquivos": fonte_codex.arquivos,
-    },
-    "copilot-cli": {
-        "pasta": fonte_copilot.pasta_padrao, "suportadas": fonte_copilot.SUPORTADAS,
-        "coleta": Coleta, "ler": fonte_copilot.ler, "arquivos": fonte_copilot.arquivos,
-        "experimental": True,
-    },
-    "gemini-cli": {
-        "pasta": fonte_gemini.pasta_padrao, "suportadas": fonte_gemini.SUPORTADAS,
-        "coleta": Coleta, "ler": fonte_gemini.ler, "arquivos": fonte_gemini.arquivos,
-        "experimental": True,
-    },
-    "chatgpt": {
-        "pasta": None, "suportadas": fonte_chatgpt.SUPORTADAS,
-        "coleta": Coleta, "ler": fonte_chatgpt.ler, "arquivos": None,
+        "detalhe": fonte_codex.origens,
     },
 }
 
 
-def gerar(fonte, ano, nome, hoje, pasta=None, arquivo=None, home=None):
+def gerar(fonte, ano, nome, hoje, pasta=None, home=None):
     """Lê a fonte e devolve (dados, arquivos_lidos). Usado pela linha de comando e pelos testes."""
     cfg = FONTES[fonte]
     home_partes = partes_caminho(home if home is not None else os.path.expanduser("~"))
     coleta = cfg["coleta"](ano, home_partes)
-    origem = arquivo if fonte == "chatgpt" else (pasta or cfg["pasta"]())
-    cfg["ler"](os.path.abspath(os.path.expanduser(origem)), coleta)
+    cfg["ler"](os.path.abspath(os.path.expanduser(pasta or cfg["pasta"]())), coleta)
     dados = montar(coleta, nome, hoje, fonte, cfg["suportadas"], custo_confiavel=cfg.get("custo", False))
     return dados, coleta.arquivos_lidos
 
 
-def listar(arquivo=None, pastas=None):
+def listar(pastas=None):
     """Imprime as fontes encontradas neste computador, sem gerar JSON."""
     pastas = pastas or {}
     print("Fontes encontradas (todas as datas):")
     achou = False
     for fonte, cfg in FONTES.items():
         rotulo = "%-12s %-8s" % (fonte, IAS[fonte])
-        if fonte == "chatgpt":
-            if not arquivo:
-                continue
-            origem = arquivo
-            existe = os.path.exists(os.path.expanduser(arquivo))
-        else:
-            origem = pastas.get(fonte) or cfg["pasta"]()
-            existe = os.path.isdir(origem) and bool(cfg["arquivos"](origem))
-        if not existe:
-            extra = ""
-            if fonte == "copilot-cli" and os.path.isdir(origem):
-                vazias = fonte_copilot.sessoes_vazias(origem)
-                if vazias:
-                    extra = " (%d pasta(s) de sessão sem events.jsonl)" % len(vazias)
-            print("  %s nada encontrado%s" % (rotulo, extra))
+        origem = pastas.get(fonte) or cfg["pasta"]()
+        if not (os.path.isdir(origem) and cfg["arquivos"](origem)):
+            print("  %s nada encontrado" % rotulo)
             continue
         coleta = cfg["coleta"](None, partes_caminho(os.path.expanduser("~")))
         try:
@@ -318,15 +288,13 @@ def listar(arquivo=None, pastas=None):
             print("  %s erro ao ler: %s" % (rotulo, erro))
             continue
         sessoes, msgs, ini, fim = periodo_listagem(coleta)
-        exp = " [experimental]" if cfg.get("experimental") else ""
+        detalhe = " (%s)" % cfg["detalhe"](coleta) if cfg.get("detalhe") else ""
         if sessoes:
             achou = True
             print("  %s %d sessões, %d mensagens, de %s a %s%s" % (
-                rotulo, sessoes, msgs, ini.isoformat(), fim.isoformat(), exp))
+                rotulo, sessoes, msgs, ini.isoformat(), fim.isoformat(), detalhe))
         else:
-            print("  %s %d arquivo(s), nenhuma mensagem digitada%s" % (rotulo, coleta.arquivos_lidos, exp))
-    if not arquivo:
-        print("  (ChatGPT: passe --arquivo com a exportação para incluí-lo)")
+            print("  %s %d arquivo(s), nenhuma mensagem digitada" % (rotulo, coleta.arquivos_lidos))
     return 0 if achou else 1
 
 
@@ -373,31 +341,23 @@ def main(argv=None):
     ap.add_argument("--nome", default="Você", help="nome exibido na retrospectiva")
     ap.add_argument("--ano", type=int, default=hoje.year, help="ano da retrospectiva (padrão: atual)")
     ap.add_argument("--pasta", help="pasta do histórico (padrão depende da fonte)")
-    ap.add_argument("--arquivo", help="ChatGPT: exportação (.zip, pasta extraída ou conversations.json)")
     ap.add_argument("--listar", action="store_true", help="lista as fontes encontradas e sai")
     args = ap.parse_args(argv)
 
     if args.listar:
         pastas = {args.fonte: os.path.expanduser(args.pasta)} if args.pasta else {}
-        return listar(args.arquivo, pastas)
+        return listar(pastas)
     if not args.saida:
         ap.error("--saida é obrigatório (ou use --listar)")
 
     cfg = FONTES[args.fonte]
-    if args.fonte == "chatgpt":
-        if not args.arquivo or not os.path.exists(os.path.expanduser(args.arquivo)):
-            print("ChatGPT: informe --arquivo com a exportação (.zip, pasta ou conversations.json).",
-                  file=sys.stderr)
-            return 1
-    else:
-        pasta = os.path.abspath(os.path.expanduser(args.pasta or cfg["pasta"]()))
-        if not os.path.isdir(pasta):
-            print("Pasta de histórico não encontrada: %s" % pasta, file=sys.stderr)
-            return 1
-        args.pasta = pasta
+    pasta = os.path.abspath(os.path.expanduser(args.pasta or cfg["pasta"]()))
+    if not os.path.isdir(pasta):
+        print("Pasta de histórico não encontrada: %s" % pasta, file=sys.stderr)
+        return 1
 
     inicio = dt.datetime.now()
-    dados, lidos = gerar(args.fonte, args.ano, args.nome, hoje, pasta=args.pasta, arquivo=args.arquivo)
+    dados, lidos = gerar(args.fonte, args.ano, args.nome, hoje, pasta=pasta)
 
     saida = os.path.abspath(os.path.expanduser(args.saida))
     pasta_saida = os.path.dirname(saida)

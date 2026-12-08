@@ -14,9 +14,6 @@ PAUSA_MAX_S = 15 * 60  # intervalos maiores que isso não contam como tempo ativ
 IAS = {
     "claude-code": "Claude",
     "codex": "Codex",
-    "copilot-cli": "Copilot",
-    "gemini-cli": "Gemini",
-    "chatgpt": "ChatGPT",
 }
 
 # Ordem oficial dos blocos em `capacidades`
@@ -275,6 +272,7 @@ class Coleta:
         self.arquivos = set()
         self.palavras_claude = 0               # palavras escritas pela IA
         self.arquivos_lidos = 0
+        self.tokens_parciais = False           # alguma conversa sem detalhe de tokens
 
     def no_ano(self, d):
         return d is not None and (self.ano is None or d.year == self.ano)
@@ -398,7 +396,8 @@ def montar(coleta, nome, hoje, ia_id, suportadas, custo_confiavel=False):
     palavras = palavras_do_ano(textos)
     frases = bordoes(textos)
 
-    tem_tokens = "tokens" in suportadas and total_tokens > 0
+    # total parcial engana: se faltou o detalhe de alguma conversa, tokens ficam null
+    tem_tokens = "tokens" in suportadas and total_tokens > 0 and not coleta.tokens_parciais
     tem_codigo = "codigo" in suportadas
 
     def pos(lista, i):

@@ -1,0 +1,6 @@
+{"timestamp": "2026-05-02T09:00:00Z", "type": "session_meta", "payload": {"id": "88888888-0000-4000-8000-000000000008", "cwd": "C:\\Users\\teste\\projetos\\app-receitas", "source": {"subagent": {"thread_spawn": {"parent_thread_id": "33333333-cccc-4ddd-8eee-000000000003", "depth": 1}}}, "agent_nickname": "Ada", "agent_role": "worker"}}
+{"timestamp": "2026-05-02T09:00:01Z", "type": "turn_context", "payload": {"turn_id": "s1", "model": "gpt-5.1"}}
+{"timestamp": "2026-05-02T09:00:02Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Tarefa delegada ao subagente"}]}}
+{"timestamp": "2026-05-02T09:00:30Z", "type": "response_item", "payload": {"type": "function_call", "name": "shell", "call_id": "sub1", "arguments": "{\"command\": [\"ls\"]}"}}
+{"timestamp": "2026-05-02T09:01:00Z", "type": "response_item", "payload": {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Feito pelo subagente"}]}}
+{"timestamp": "2026-05-02T09:01:01Z", "type": "event_msg", "payload": {"type": "token_count", "info": {"total_token_usage": {"input_tokens": 5000, "cached_input_tokens": 0, "output_tokens": 500, "total_tokens": 5500}}}}

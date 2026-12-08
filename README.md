@@ -12,16 +12,20 @@ Os números vêm do histórico que já está no seu computador (ou da exportaç�
 
 A skill segue o padrão aberto [Agent Skills](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation) (um `SKILL.md` com scripts). Ela precisa de um agente que rode comandos no seu computador, porque lê arquivos locais, instala dependências com `npm` e renderiza o vídeo.
 
-| Agente | Onde instalar | Situação |
+Com o instalador (veja [Instalação](#instalação)), a skill fica numa pasta só, `~/.agents/skills/retrospectiva-ia`, e os agentes que não leem essa pasta ganham um atalho para ela. Atualizar uma vez vale para todos.
+
+| Agente | Como encontra a skill | Situação |
 |---|---|---|
-| Claude Code | `~/.claude/skills/retrospectiva-ia` | Testado |
-| Codex (CLI e app) | `~/.codex/skills/retrospectiva-ia` | Compatível pelo padrão, não testado |
-| GitHub Copilot CLI | `~/.copilot/skills/retrospectiva-ia` (também lê `~/.claude/skills`) | Compatível pelo padrão, não testado |
-| Gemini CLI | `~/.gemini/skills/retrospectiva-ia` | Compatível pelo padrão, não testado |
-| Cursor | `~/.cursor/skills/retrospectiva-ia` (também lê `~/.claude/skills` e `~/.codex/skills`) | Compatível pelo padrão, não testado |
+| Claude Code | Atalho em `~/.claude/skills` (não lê `~/.agents/skills`) | Testado |
+| Codex (CLI e app) | Lê `~/.agents/skills` | Compatível pelo padrão, não testado |
+| GitHub Copilot CLI | Lê `~/.agents/skills` | Compatível pelo padrão, não testado |
+| Gemini CLI | Lê `~/.agents/skills` | Compatível pelo padrão, não testado. Em versões antigas, skills precisam ser ativadas nas configurações. |
+| Cursor | Lê `~/.claude/skills`; sem Claude Code, ganha atalho em `~/.cursor/skills` | Compatível pelo padrão, não testado |
 | ChatGPT (site e app) | Upload em Skills | Não recomendado. O ChatGPT roda skills num ambiente na nuvem, sem acesso ao seu computador; renderizar o vídeo lá não foi testado. Para a retrospectiva do ChatGPT, exporte seus dados e use um dos agentes acima. |
 
-Em agentes com sandbox (Codex, Gemini CLI), pode ser preciso permitir a leitura de pastas fora do projeto (`~/.claude`, `~/.codex` etc.) e o acesso à rede para o `npm ci`.
+O Copilot CLI também pode ler `~/.claude/skills`; se a skill aparecer duas vezes nele, as duas entradas são a mesma pasta.
+
+Em agentes com sandbox (Codex, Gemini CLI), pode ser preciso permitir a leitura de pastas fora do projeto (`~/.claude`, `~/.codex`, `~/.agents` etc.) e o acesso à rede para o `npm ci`.
 
 ## De quais IAs o vídeo sabe ler
 
@@ -63,17 +67,29 @@ Cada IA registra coisas diferentes. Cenas sem dado são puladas, e o vídeo fica
 
 ## Instalação
 
-Clone o repositório na pasta de skills do seu agente (veja a primeira tabela). Para o Claude Code:
+Precisa do `git`. A skill fica em `~/.agents/skills/retrospectiva-ia` e o instalador cria os atalhos para os agentes instalados no computador. Ele não apaga nem sobrescreve pastas que já existem.
 
-```bash
-git clone https://github.com/FEJAPA/retrospectiva-ia ~/.claude/skills/retrospectiva-ia
-```
-
-No Windows (PowerShell):
+Windows (PowerShell):
 
 ```powershell
-git clone https://github.com/FEJAPA/retrospectiva-ia "$env:USERPROFILE\.claude\skills\retrospectiva-ia"
+git clone https://github.com/FEJAPA/retrospectiva-ia "$env:USERPROFILE\.agents\skills\retrospectiva-ia"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.agents\skills\retrospectiva-ia\instalar.ps1"
 ```
+
+O `-ExecutionPolicy Bypass` vale só para essa execução: o Windows bloqueia scripts `.ps1` por padrão. No Windows, os atalhos são junctions, que não pedem administrador.
+
+macOS e Linux:
+
+```bash
+git clone https://github.com/FEJAPA/retrospectiva-ia ~/.agents/skills/retrospectiva-ia
+sh ~/.agents/skills/retrospectiva-ia/instalar.sh
+```
+
+O instalador mostra, agente por agente, o que fez. Rode de novo depois de instalar um agente novo.
+
+- **Atualizar:** `git -C ~/.agents/skills/retrospectiva-ia pull` (no PowerShell, troque `~` por `$env:USERPROFILE`). Vale para todos os agentes.
+- **Remover:** rode o instalador com `-Desinstalar` (Windows) ou `--desinstalar` (macOS e Linux) para tirar os atalhos e depois apague a pasta.
+- **Sem instalador:** clone direto na pasta de skills de um agente, por exemplo `~/.claude/skills/retrospectiva-ia`.
 
 ## Uso
 
@@ -81,10 +97,10 @@ No agente, digite `/retrospectiva-ia` ou peça com as suas palavras, por exemplo
 
 ### Sem agente
 
-Dá para rodar tudo à mão:
+Dá para rodar tudo à mão. macOS e Linux:
 
 ```bash
-S=~/.claude/skills/retrospectiva-ia
+S=~/.agents/skills/retrospectiva-ia
 python $S/scripts/contar.py --listar          # quais históricos existem aqui
 cp -r $S/video ~/retrospectiva && cd ~/retrospectiva
 npm ci
@@ -93,6 +109,20 @@ python $S/scripts/contar.py --fonte codex --nome "Ana" --saida public/dados.json
 python $S/scripts/gerar_trilha.py public/trilha.wav
 npm run stills   # um PNG por cena em out/stills/, para conferir
 npm run render   # vídeo em out/retrospectiva.mp4
+```
+
+Windows (PowerShell):
+
+```powershell
+$S = "$env:USERPROFILE\.agents\skills\retrospectiva-ia"
+python "$S\scripts\contar.py" --listar
+Copy-Item -Recurse "$S\video" "$env:USERPROFILE\retrospectiva"
+Set-Location "$env:USERPROFILE\retrospectiva"
+npm ci
+python "$S\scripts\contar.py" --fonte codex --nome "Ana" --saida public\dados.json
+python "$S\scripts\gerar_trilha.py" public\trilha.wav
+npm run stills
+npm run render
 ```
 
 Valores de `--fonte`: `claude-code` (padrão), `codex`, `copilot-cli`, `gemini-cli` e `chatgpt`. Sem `public/dados.json`, o vídeo usa os dados fictícios de `video/src/dados-exemplo.json`.
@@ -129,6 +159,8 @@ Para esconder algo, edite `public/dados.json` antes do render. Você pode renome
 
 ```
 SKILL.md                 instruções que o agente segue
+instalar.ps1             instalador para Windows
+instalar.sh              instalador para macOS e Linux
 scripts/contar.py        linha de comando e Claude Code; gera dados.json (só biblioteca padrão)
 scripts/fonte_*.py       leitura de Codex, Copilot CLI, Gemini CLI e ChatGPT
 scripts/nucleo.py        contagem comum a todas as fontes

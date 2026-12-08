@@ -1,0 +1,210 @@
+[
+ {
+  "id": "conv-1",
+  "title": "Receita de bolo",
+  "create_time": 1772960400,
+  "update_time": 1772961300,
+  "current_node": "a2",
+  "mapping": {
+   "raiz": {
+    "id": "raiz",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system",
+      "name": null
+     },
+     "create_time": 1772960400,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     },
+     "recipient": "all"
+    },
+    "parent": "raiz",
+    "children": [
+     "u1"
+    ]
+   },
+   "u1": {
+    "id": "u1",
+    "message": {
+     "id": "u1",
+     "author": {
+      "role": "user",
+      "name": null
+     },
+     "create_time": 1772960410,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Como faço um bolo de cenoura?"
+      ]
+     },
+     "metadata": {},
+     "recipient": "all"
+    },
+    "parent": "sys",
+    "children": [
+     "a1",
+     "a1b"
+    ]
+   },
+   "a1b": {
+    "id": "a1b",
+    "message": {
+     "id": "a1b",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1772960415,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Versão antiga da resposta"
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-4o"
+     },
+     "recipient": "all"
+    },
+    "parent": "u1",
+    "children": []
+   },
+   "a1": {
+    "id": "a1",
+    "message": {
+     "id": "a1",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1772960420,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Bata cenoura ovos e óleo"
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-4o"
+     },
+     "recipient": "all"
+    },
+    "parent": "u1",
+    "children": [
+     "u2"
+    ]
+   },
+   "u2": {
+    "id": "u2",
+    "message": {
+     "id": "u2",
+     "author": {
+      "role": "user",
+      "name": null
+     },
+     "create_time": 1772960700,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "E a cobertura?"
+      ]
+     },
+     "metadata": {},
+     "recipient": "all"
+    },
+    "parent": "a1",
+    "children": [
+     "c1"
+    ]
+   },
+   "c1": {
+    "id": "c1",
+    "message": {
+     "id": "c1",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1772960710,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "{\"query\": \"cobertura\"}"
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-4o"
+     },
+     "recipient": "web.run"
+    },
+    "parent": "u2",
+    "children": [
+     "t1"
+    ]
+   },
+   "t1": {
+    "id": "t1",
+    "message": {
+     "id": "t1",
+     "author": {
+      "role": "tool",
+      "name": "web.run"
+     },
+     "create_time": 1772960720,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "resultados"
+      ]
+     },
+     "metadata": {},
+     "recipient": "all"
+    },
+    "parent": "c1",
+    "children": [
+     "a2"
+    ]
+   },
+   "a2": {
+    "id": "a2",
+    "message": {
+     "id": "a2",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1772960730,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Use chocolate derretido"
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-4-5"
+     },
+     "recipient": "all"
+    },
+    "parent": "t1",
+    "children": []
+   }
+  }
+ }
+]

@@ -91,3 +91,14 @@ export const DIAS_LONGOS = [
 export const DIAS_CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 export const plural = (n: number, um: string, varios: string) => (Math.round(n) === 1 ? um : varios);
+
+// Acento próprio de cada IA (só cor; nada de logos ou marcas). Usado na abertura, no resumo e no encerramento.
+const ACENTOS_IA: Record<string, {principal: string; secundaria: string}> = {
+  'claude-code': {principal: ACENTO.rosa, secundaria: ACENTO.amarelo},
+  codex: {principal: ACENTO.turquesa, secundaria: ACENTO.ceu},
+  chatgpt: {principal: ACENTO.lima, secundaria: ACENTO.turquesa},
+  'copilot-cli': {principal: ACENTO.lavanda, secundaria: ACENTO.rosa},
+  'gemini-cli': {principal: ACENTO.ceu, secundaria: ACENTO.lavanda},
+};
+
+export const acentoIa = (id: string) => ACENTOS_IA[id] ?? ACENTOS_IA['claude-code'];

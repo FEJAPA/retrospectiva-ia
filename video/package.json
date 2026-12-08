@@ -1,8 +1,8 @@
 {
-  "name": "retrospectiva-claude",
+  "name": "retrospectiva-ia",
   "version": "1.0.0",
   "private": true,
-  "description": "Retrospectiva anual do Claude Code (Remotion)",
+  "description": "Retrospectiva anual de uso de assistentes de IA (Remotion)",
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render Retrospectiva out/retrospectiva.mp4 --codec=h264",

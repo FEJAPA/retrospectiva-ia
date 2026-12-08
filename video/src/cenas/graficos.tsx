@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, useCurrentFrame} from 'remotion';
-import type {Dados} from '../dados';
+import {disponivel, type Dados} from '../dados';
 import {Cena, Contador, Elipse, Entrada, Rotulo, Titulo, useMola} from '../componentes';
 import {
   ACENTO,
@@ -122,51 +122,57 @@ export const Recorde: React.FC<{d: Dados}> = ({d}) => {
             <div style={{fontSize: 110, fontWeight: 900, letterSpacing: '-0.05em', lineHeight: 1}}>
               <Contador valor={r.mensagens} atraso={16} />
             </div>
-            <div style={{fontSize: 36, fontWeight: 700}}>mensagens</div>
+            <div style={{fontSize: 36, fontWeight: 700}}>{plural(r.mensagens, 'mensagem', 'mensagens')}</div>
           </div>
         </Entrada>
-        <Entrada atraso={20} de="escala" style={{flex: 1}}>
-          <div style={{background: COR.elevado, borderRadius: 16, padding: '30px 36px'}}>
-            <div style={{fontSize: 110, fontWeight: 900, letterSpacing: '-0.05em', lineHeight: 1, color: acento}}>
-              <Contador valor={r.horas} casas={1} atraso={22} />
+        {disponivel.horasRecorde(d) ? (
+          <Entrada atraso={20} de="escala" style={{flex: 1}}>
+            <div style={{background: COR.elevado, borderRadius: 16, padding: '30px 36px'}}>
+              <div style={{fontSize: 110, fontWeight: 900, letterSpacing: '-0.05em', lineHeight: 1, color: acento}}>
+                <Contador valor={r.horas ?? 0} casas={1} atraso={22} />
+              </div>
+              <div style={{fontSize: 36, fontWeight: 700, color: COR.textoSub}}>horas no dia</div>
             </div>
-            <div style={{fontSize: 36, fontWeight: 700, color: COR.textoSub}}>horas no dia</div>
+          </Entrada>
+        ) : null}
+      </div>
+      {b.sequencia_dias > 0 ? (
+        <Entrada atraso={34} style={{marginTop: 90}}>
+          <div style={{fontSize: 40, fontWeight: 700, color: COR.textoSub}}>Sequência</div>
+          <div style={{display: 'flex', alignItems: 'baseline', gap: 24}}>
+            <span style={{fontSize: 230, fontWeight: 900, letterSpacing: '-0.06em', lineHeight: 1, color: acento}}>
+              <Contador valor={b.sequencia_dias} atraso={36} duracao={30} />
+            </span>
+            <span style={{fontSize: 64, fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.05}}>
+              {plural(b.sequencia_dias, 'dia', 'dias')}
+              <br />
+              {plural(b.sequencia_dias, 'seguido', 'seguidos')}
+            </span>
+          </div>
+          {b.sequencia_inicio && b.sequencia_fim ? (
+            <div style={{fontSize: 40, fontWeight: 700, color: COR.textoSub}}>
+              de {dataCurta(b.sequencia_inicio)} a {dataCurta(b.sequencia_fim)}
+            </div>
+          ) : null}
+        </Entrada>
+      ) : null}
+      {b.dias_periodo > 0 ? (
+        <Entrada atraso={46} style={{marginTop: 60}}>
+          <div style={{fontSize: 40, fontWeight: 700}}>
+            {b.dias_ativos} de {b.dias_periodo} dias ativos
+          </div>
+          <div style={{height: 20, borderRadius: 10, background: COR.trilhoBarra, marginTop: 18, overflow: 'hidden'}}>
+            <div
+              style={{
+                height: '100%',
+                borderRadius: 10,
+                background: acento,
+                width: `${interpolate(frame, [48, 80], [0, ativos * 100], clamp)}%`,
+              }}
+            />
           </div>
         </Entrada>
-      </div>
-      <Entrada atraso={34} style={{marginTop: 90}}>
-        <div style={{fontSize: 40, fontWeight: 700, color: COR.textoSub}}>Sequência</div>
-        <div style={{display: 'flex', alignItems: 'baseline', gap: 24}}>
-          <span style={{fontSize: 230, fontWeight: 900, letterSpacing: '-0.06em', lineHeight: 1, color: acento}}>
-            <Contador valor={b.sequencia_dias} atraso={36} duracao={30} />
-          </span>
-          <span style={{fontSize: 64, fontWeight: 900, letterSpacing: '-0.03em', lineHeight: 1.05}}>
-            {plural(b.sequencia_dias, 'dia', 'dias')}
-            <br />
-            seguidos
-          </span>
-        </div>
-        {b.sequencia_inicio && b.sequencia_fim ? (
-          <div style={{fontSize: 40, fontWeight: 700, color: COR.textoSub}}>
-            de {dataCurta(b.sequencia_inicio)} a {dataCurta(b.sequencia_fim)}
-          </div>
-        ) : null}
-      </Entrada>
-      <Entrada atraso={46} style={{marginTop: 60}}>
-        <div style={{fontSize: 40, fontWeight: 700}}>
-          {b.dias_ativos} de {b.dias_periodo} dias ativos
-        </div>
-        <div style={{height: 20, borderRadius: 10, background: COR.trilhoBarra, marginTop: 18, overflow: 'hidden'}}>
-          <div
-            style={{
-              height: '100%',
-              borderRadius: 10,
-              background: acento,
-              width: `${interpolate(frame, [48, 80], [0, ativos * 100], clamp)}%`,
-            }}
-          />
-        </div>
-      </Entrada>
+      ) : null}
     </Cena>
   );
 };
@@ -184,6 +190,7 @@ export const Modelos: React.FC<{d: Dados}> = ({d}) => {
   const progresso = interpolate(frame, [10, 60], [0, 1], {...clamp, easing: (t) => 1 - Math.pow(1 - t, 3)});
   let acumulado = 0;
   const principal = ms[0];
+  const comTokens = disponivel.tokensModelo(d);
   return (
     <Cena acento={ACENTO.pervinca} secundaria={ACENTO.rosa} variante={0}>
       <Rotulo acento={ACENTO.pervinca}>Seus modelos</Rotulo>
@@ -237,7 +244,9 @@ export const Modelos: React.FC<{d: Dados}> = ({d}) => {
             <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
               <div style={{width: 40, height: 40, borderRadius: '50%', background: CORES_MODELO[i % CORES_MODELO.length], flexShrink: 0}} />
               <Elipse style={{flex: 1, fontSize: 48, fontWeight: 900, letterSpacing: '-0.02em'}}>{m.nome}</Elipse>
-              <div style={{fontSize: 30, fontWeight: 700, color: COR.textoSub, whiteSpace: 'nowrap'}}>{tokensTexto(m.tokens_saida)}</div>
+              {comTokens && m.tokens_saida !== null && m.tokens_saida > 0 ? (
+                <div style={{fontSize: 30, fontWeight: 700, color: COR.textoSub, whiteSpace: 'nowrap'}}>{tokensTexto(m.tokens_saida)}</div>
+              ) : null}
               <div style={{fontSize: 48, fontWeight: 900, width: 170, textAlign: 'right', fontVariantNumeric: 'tabular-nums'}}>
                 {decimal(m.pct, 1)}%
               </div>
@@ -253,10 +262,10 @@ export const Modelos: React.FC<{d: Dados}> = ({d}) => {
 export const Codigo: React.FC<{d: Dados}> = ({d}) => {
   const b = d.base;
   const itens = [
-    {valor: b.linhas, rotulo: 'linhas de código', cor: ACENTO.ciano},
-    {valor: b.comandos, rotulo: 'comandos no terminal', cor: ACENTO.lima},
-    {valor: b.arquivos, rotulo: 'arquivos tocados', cor: ACENTO.rosa},
-  ];
+    {valor: b.linhas, rotulo: ['linha de código', 'linhas de código'], cor: ACENTO.ciano},
+    {valor: b.comandos, rotulo: ['comando no terminal', 'comandos no terminal'], cor: ACENTO.lima},
+    {valor: b.arquivos, rotulo: ['arquivo tocado', 'arquivos tocados'], cor: ACENTO.rosa},
+  ].flatMap((it) => (it.valor === null || it.valor <= 0 ? [] : [{...it, valor: it.valor, rotulo: plural(it.valor, it.rotulo[0], it.rotulo[1])}]));
   return (
     <Cena acento={ACENTO.ciano} secundaria={ACENTO.lima} variante={1}>
       <Rotulo acento={ACENTO.ciano}>Mão na massa</Rotulo>

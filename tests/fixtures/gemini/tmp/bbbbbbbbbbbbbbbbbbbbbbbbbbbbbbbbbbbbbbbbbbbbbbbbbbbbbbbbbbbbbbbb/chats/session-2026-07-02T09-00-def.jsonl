@@ -1,0 +1,4 @@
+{"sessionId": "77777777-aaaa-4bbb-8ccc-000000000007", "projectHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "startTime": "2026-07-02T09:00:00Z"}
+{"id": "n1", "type": "user", "timestamp": "2026-07-02T09:00:00Z", "content": [{"text": "Escreva um teste para a calculadora"}]}
+{"id": "n2", "type": "gemini", "timestamp": "2026-07-02T09:01:00Z", "content": "Teste criado", "model": "gemini-2.5-flash", "tokens": {"input": 1000, "output": 40, "cached": 0, "thoughts": 0, "tool": 10, "total": 1050}, "toolCalls": [{"id": "tc2", "name": "write_file", "args": {"file_path": "test_calc.py", "content": "def test():\n    assert 1"}}]}
+{"id": "n2", "type": "gemini", "timestamp": "2026-07-02T09:01:00Z", "content": "Teste criado", "model": "gemini-2.5-flash", "tokens": {"input": 1000, "output": 40, "cached": 0, "thoughts": 0, "tool": 10, "total": 1050}}

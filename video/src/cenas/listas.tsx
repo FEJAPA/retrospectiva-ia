@@ -1,5 +1,5 @@
 import React from 'react';
-import type {Dados, Uso} from '../dados';
+import {disponivel, type Dados, type Uso} from '../dados';
 import {Cena, Elipse, Entrada, ListaTop, Rotulo, Titulo, type ItemTop} from '../componentes';
 import {ACENTO, COR, decimal, inteiro, plural} from '../tema';
 
@@ -17,7 +17,7 @@ export const Projetos: React.FC<{d: Dados}> = ({d}) => (
         itens={d.top_projetos.map((p) => ({
           nome: p.nome,
           valor: p.mensagens,
-          detalhe: `${inteiro(p.mensagens)} msgs · ${decimal(p.horas, 1)} h`,
+          detalhe: `${inteiro(p.mensagens)} msgs${p.horas !== null && p.horas > 0 ? ` · ${decimal(p.horas, 1)} h` : ''}`,
         }))}
       />
     </div>
@@ -28,7 +28,7 @@ export const Projetos: React.FC<{d: Dados}> = ({d}) => (
 export const Ferramentas: React.FC<{d: Dados}> = ({d}) => (
   <Cena acento={ACENTO.turquesa} secundaria={ACENTO.ceu} variante={0}>
     <Rotulo acento={ACENTO.turquesa}>Top {d.top_ferramentas.length} ferramentas</Rotulo>
-    <Titulo>O que o Claude mais usou</Titulo>
+    <Titulo>O que o {d.ia.nome} mais usou</Titulo>
     <div style={{marginTop: 80}}>
       <ListaTop acento={ACENTO.turquesa} itens={usos(d.top_ferramentas)} />
     </div>
@@ -37,8 +37,8 @@ export const Ferramentas: React.FC<{d: Dados}> = ({d}) => (
 
 /* 8. Top skills e agentes */
 export const SkillsAgentes: React.FC<{d: Dados}> = ({d}) => {
-  const temSkills = d.top_skills.length > 0;
-  const temAgentes = d.top_agentes.length > 0;
+  const temSkills = disponivel.skills(d);
+  const temAgentes = disponivel.agentes(d);
   const ambos = temSkills && temAgentes;
   return (
     <Cena acento={ACENTO.rosaClaro} secundaria={ACENTO.lavanda} variante={1}>

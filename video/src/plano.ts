@@ -1,4 +1,4 @@
-import type {Dados} from './dados';
+import {disponivel, type Dados} from './dados';
 
 // Compasso de 2 s a 30 fps: todas as cenas duram múltiplos de 60 frames,
 // então todo corte cai num downbeat da trilha (120 BPM).
@@ -39,21 +39,21 @@ const sempre = () => true;
 
 export const DEFINICOES: Definicao[] = [
   {id: 'abertura', titulo: 'Abertura', compassos: 2, ativa: sempre},
-  {id: 'tokens', titulo: 'Tokens', compassos: 3, ativa: sempre},
-  {id: 'horas', titulo: 'Horas', compassos: 3, ativa: sempre},
-  {id: 'projetos', titulo: 'Top projetos', compassos: 4, ativa: (d) => d.top_projetos.length > 0},
-  {id: 'ritmo', titulo: 'Ritmo', compassos: 3, ativa: sempre},
-  {id: 'recorde', titulo: 'Dia recorde', compassos: 3, ativa: sempre},
-  {id: 'ferramentas', titulo: 'Top ferramentas', compassos: 3, ativa: (d) => d.top_ferramentas.length > 0},
+  {id: 'tokens', titulo: 'Tokens', compassos: 3, ativa: disponivel.tokens},
+  {id: 'horas', titulo: 'Horas', compassos: 3, ativa: disponivel.horas},
+  {id: 'projetos', titulo: 'Top projetos', compassos: 4, ativa: disponivel.projetos},
+  {id: 'ritmo', titulo: 'Ritmo', compassos: 3, ativa: disponivel.ritmo},
+  {id: 'recorde', titulo: 'Dia recorde', compassos: 3, ativa: disponivel.recorde},
+  {id: 'ferramentas', titulo: 'Top ferramentas', compassos: 3, ativa: disponivel.ferramentas},
   {
     id: 'skills',
     titulo: 'Skills e agentes',
     compassos: 3,
-    ativa: (d) => d.top_skills.length > 0 || d.top_agentes.length > 0,
+    ativa: (d) => disponivel.skills(d) || disponivel.agentes(d),
   },
-  {id: 'modelos', titulo: 'Modelos', compassos: 3, ativa: (d) => d.modelos.length > 0},
-  {id: 'palavras', titulo: 'Palavras', compassos: 3, ativa: (d) => d.top_palavras.length > 0},
-  {id: 'codigo', titulo: 'Código', compassos: 2, ativa: sempre},
+  {id: 'modelos', titulo: 'Modelos', compassos: 3, ativa: disponivel.modelos},
+  {id: 'palavras', titulo: 'Palavras', compassos: 3, ativa: disponivel.palavras},
+  {id: 'codigo', titulo: 'Código', compassos: 2, ativa: disponivel.codigo},
   {id: 'resumo', titulo: 'Resumo', compassos: 4, ativa: sempre},
   {id: 'encerramento', titulo: 'Encerramento', compassos: 2, ativa: sempre},
 ];

@@ -1,0 +1,202 @@
+{
+  "ano": 2026,
+  "nome": "Alex",
+  "periodo": {
+    "inicio": "2026-11-01",
+    "fim": "2026-12-08"
+  },
+  "base": {
+    "ano": 2026,
+    "hoje": "2026-12-08",
+    "mensagens": 420,
+    "conversas": 38,
+    "tokens_total": 1250000000,
+    "tokens_claude": 9100000,
+    "tokens": {
+      "entrada": 60000,
+      "saida": 9100000,
+      "cache_leitura": 1200000000,
+      "cache_escrita": 40840000
+    },
+    "custo_usd": 640,
+    "horas": 41,
+    "conversa_mais_longa_h": 6.5,
+    "sequencia_dias": 7,
+    "sequencia_inicio": "2026-11-17",
+    "sequencia_fim": "2026-11-23",
+    "dias_ativos": 26,
+    "dias_periodo": 38,
+    "primeiro_dia": "2026-11-01",
+    "hora_pico": 15,
+    "madrugada": 12,
+    "palavras_voce": 12000,
+    "palavras_claude": 150000,
+    "palavra1": "deploy",
+    "palavra1_n": 44,
+    "palavra2": "teste",
+    "palavra2_n": 39,
+    "bordao": "pode seguir",
+    "bordao_n": 9,
+    "bordao2": "manda ver",
+    "bordao2_n": 6,
+    "linhas": 52000,
+    "comandos": 3100,
+    "arquivos": 410
+  },
+  "top_projetos": [
+    {
+      "nome": "Loja Online",
+      "mensagens": 150,
+      "horas": 14.2
+    },
+    {
+      "nome": "App de Treinos",
+      "mensagens": 96,
+      "horas": 9.8
+    },
+    {
+      "nome": "TCC",
+      "mensagens": 70,
+      "horas": 6.1
+    },
+    {
+      "nome": "Portfólio",
+      "mensagens": 40,
+      "horas": 3.0
+    },
+    {
+      "nome": "Scripts",
+      "mensagens": 22,
+      "horas": 1.4
+    }
+  ],
+  "top_ferramentas": [
+    {
+      "nome": "Bash",
+      "usos": 3100
+    },
+    {
+      "nome": "Read",
+      "usos": 1900
+    },
+    {
+      "nome": "Edit",
+      "usos": 1200
+    },
+    {
+      "nome": "Write",
+      "usos": 640
+    },
+    {
+      "nome": "Grep",
+      "usos": 410
+    }
+  ],
+  "top_skills": [
+    {
+      "nome": "frontend-design",
+      "usos": 12
+    },
+    {
+      "nome": "pdf",
+      "usos": 6
+    },
+    {
+      "nome": "dataviz",
+      "usos": 4
+    }
+  ],
+  "top_agentes": [
+    {
+      "nome": "general-purpose",
+      "usos": 60
+    },
+    {
+      "nome": "Explore",
+      "usos": 22
+    },
+    {
+      "nome": "Plan",
+      "usos": 8
+    }
+  ],
+  "modelos": [
+    {
+      "nome": "Opus 5.5",
+      "tokens_saida": 5200000,
+      "pct": 57.1
+    },
+    {
+      "nome": "Sonnet 5.5",
+      "tokens_saida": 3400000,
+      "pct": 37.4
+    },
+    {
+      "nome": "Haiku 5.5",
+      "tokens_saida": 500000,
+      "pct": 5.5
+    }
+  ],
+  "dia_recorde": {
+    "data": "2026-11-20",
+    "mensagens": 48,
+    "horas": 5.2
+  },
+  "por_hora": [
+    2,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    10,
+    22,
+    30,
+    28,
+    9,
+    25,
+    38,
+    45,
+    40,
+    33,
+    20,
+    15,
+    12,
+    10,
+    8,
+    4
+  ],
+  "por_dia_semana": [
+    10,
+    70,
+    82,
+    75,
+    90,
+    66,
+    27
+  ],
+  "top_palavras": [
+    {
+      "palavra": "deploy",
+      "n": 44
+    },
+    {
+      "palavra": "teste",
+      "n": 39
+    },
+    {
+      "palavra": "layout",
+      "n": 31
+    },
+    {
+      "palavra": "banco",
+      "n": 27
+    },
+    {
+      "palavra": "erro",
+      "n": 25
+    }
+  ]
+}

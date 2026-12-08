@@ -1,0 +1,27 @@
+{
+  "name": "retrospectiva-claude",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retrospectiva anual do Claude Code (Remotion)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Retrospectiva out/retrospectiva.mp4 --codec=h264",
+    "stills": "node scripts/stills.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "@remotion/media": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
